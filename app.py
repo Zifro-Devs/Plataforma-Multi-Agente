@@ -3,14 +3,18 @@ import streamlit as st
 import asyncio
 from pathlib import Path
 from src.agents import (
-    OrchestratorAgent,
-    ResearcherAgent,
-    PlannerAgent,
-    ImplementerAgent,
-    ReviewerAgent,
-    BrowserTesterAgent,
-    DevOpsAgent,
-    DocumentationWriterAgent,
+    OrchestratorAgentNew,
+    SpecAgent,
+    ArchitectAgent,
+    PlannerAgentNew,
+    CoderAgentNew,
+    ReviewerAgentNew,
+    QAAgent,
+    SecurityAgent,
+    IntegratorAgent,
+    DocsAgent,
+    DesignerAgent,
+    ResearcherAgentNew,
 )
 from src.models import PlanStatus
 from src.utils import PlanManager
@@ -19,7 +23,7 @@ from src.config import get_settings
 
 # Page config
 st.set_page_config(
-    page_title="Gem Team - Multi-Agent Orchestration",
+    page_title="Gem Team - NEW Multi-Agent System (12 Agents)",
     page_icon="💎",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -69,18 +73,22 @@ if "execution_log" not in st.session_state:
 
 
 def initialize_orchestrator():
-    """Initialize orchestrator and register agents"""
+    """Initialize NEW orchestrator with ALL 12 agents"""
     if st.session_state.orchestrator is None:
-        orchestrator = OrchestratorAgent()
+        orchestrator = OrchestratorAgentNew()
         
-        # Register all agents
-        orchestrator.register_agent("gem-researcher", ResearcherAgent())
-        orchestrator.register_agent("gem-planner", PlannerAgent())
-        orchestrator.register_agent("gem-implementer", ImplementerAgent())
-        orchestrator.register_agent("gem-reviewer", ReviewerAgent())
-        orchestrator.register_agent("gem-browser-tester", BrowserTesterAgent())
-        orchestrator.register_agent("gem-devops", DevOpsAgent())
-        orchestrator.register_agent("gem-documentation-writer", DocumentationWriterAgent())
+        # Register ALL 12 agents (NEW SYSTEM)
+        orchestrator.register_agent("spec-agent", SpecAgent())
+        orchestrator.register_agent("architect", ArchitectAgent())
+        orchestrator.register_agent("planner", PlannerAgentNew())
+        orchestrator.register_agent("coder", CoderAgentNew())
+        orchestrator.register_agent("reviewer", ReviewerAgentNew())
+        orchestrator.register_agent("qa", QAAgent())
+        orchestrator.register_agent("security", SecurityAgent())
+        orchestrator.register_agent("integrator", IntegratorAgent())
+        orchestrator.register_agent("docs", DocsAgent())
+        orchestrator.register_agent("designer", DesignerAgent())
+        orchestrator.register_agent("researcher", ResearcherAgentNew())
         
         st.session_state.orchestrator = orchestrator
     
@@ -89,10 +97,10 @@ def initialize_orchestrator():
 
 def render_header():
     """Render main header"""
-    st.markdown('<div class="main-header">💎 Gem Team</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header">💎 Gem Team - NEW System (12 Agents)</div>', unsafe_allow_html=True)
     st.markdown(
         '<p style="text-align: center; color: #666; font-size: 1.2rem; margin-top: -1rem;">'
-        'Multi-Agent Orchestration Framework'
+        'Complete Multi-Agent System - ALL 12 Agents with FULL Prompts'
         '</p>',
         unsafe_allow_html=True
     )
@@ -197,12 +205,17 @@ def render_home():
     
     with col2:
         st.info("""
-        **How it works:**
+        **NEW System - 12 Agents:**
         
-        1. 🔍 **Research** - Explore codebase
-        2. 📐 **Planning** - Design DAG plan
-        3. ⚡ **Execution** - Build in parallel
-        4. 📊 **Summary** - Review results
+        1. 📋 **INTAKE** - SpecAgent creates spec
+        2. 🎨 **DESIGN** - Researcher, Architect, Designer
+        3. ✅ **APPROVE** - User approval gate
+        4. 📐 **PLAN** - Planner creates tasks
+        5. 🔍 **STRATEGY** - Choose review strategy
+        6. ⚡ **IMPLEMENT** - Coder, Reviewer, QA, Security
+        7. 🔗 **INTEGRATE** - Integrator ensures CI green
+        8. 🚀 **RELEASE** - Docs creates documentation
+        9. 🎉 **DONE** - All 12 agents executed!
         """)
     
     # Execution Log
@@ -217,98 +230,88 @@ def render_home():
 
 
 def render_plans():
-    """Render plans page"""
-    st.header("📋 Plans")
+    """Render plans page - NEW SYSTEM uses .agents-work/ sessions"""
+    st.header("📋 Sessions (NEW System)")
     
-    plans = st.session_state.plan_manager.list_plans()
+    agents_work = Path(".agents-work")
     
-    if not plans:
-        st.info("No plans yet. Start a new project from the Home page!")
+    if not agents_work.exists():
+        st.info("No sessions yet. Start a new project from the Home page!")
         return
     
-    # Plan selector
-    selected_plan_id = st.selectbox(
-        "Select Plan",
-        plans,
-        index=plans.index(st.session_state.current_plan_id) if st.session_state.current_plan_id in plans else 0
+    sessions = [d.name for d in agents_work.iterdir() if d.is_dir()]
+    
+    if not sessions:
+        st.info("No sessions yet. Start a new project from the Home page!")
+        return
+    
+    # Session selector
+    selected_session = st.selectbox(
+        "Select Session",
+        sorted(sessions, reverse=True)
     )
     
-    if selected_plan_id:
-        plan = st.session_state.plan_manager.load_plan(selected_plan_id)
+    if selected_session:
+        session_dir = agents_work / selected_session
         
-        if plan:
-            # Plan Overview
-            col1, col2, col3, col4 = st.columns(4)
+        # Session Overview
+        col1, col2, col3, col4 = st.columns(4)
+        
+        status_file = session_dir / "status.json"
+        if status_file.exists():
+            import json
+            with open(status_file, 'r', encoding='utf-8') as f:
+                status = json.load(f)
             
             with col1:
-                st.metric("Status", plan.status.value)
+                st.metric("Status", status.get("current_state", "UNKNOWN"))
             with col2:
-                st.metric("Total Tasks", len(plan.tasks))
+                st.metric("Session", selected_session.split('_')[0])
             with col3:
-                completed = sum(1 for t in plan.tasks if t.status == "completed")
-                st.metric("Completed", completed)
+                artifacts = list(session_dir.rglob("*"))
+                files = [f for f in artifacts if f.is_file()]
+                st.metric("Artifacts", len(files))
             with col4:
-                st.metric("Max Wave", plan.get_max_wave())
-            
-            st.markdown("---")
-            
-            # TLDR
-            if plan.tldr:
-                st.subheader("📝 Summary")
-                st.info(plan.tldr)
-            
-            # Tasks by Wave
-            st.subheader("🌊 Tasks by Wave")
-            
-            for wave in range(1, plan.get_max_wave() + 1):
-                with st.expander(f"Wave {wave}", expanded=(wave == 1)):
-                    wave_tasks = plan.get_tasks_by_wave(wave)
-                    
-                    for task in wave_tasks:
-                        status_class = f"status-{task.status.value.replace('_', '-')}"
-                        
-                        st.markdown(f"""
-                        <div class="agent-card">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <div>
-                                    <strong>{task.id}</strong>: {task.title}
-                                    <br>
-                                    <small>Agent: {task.agent} | Priority: {task.priority.value}</small>
-                                </div>
-                                <span class="status-badge {status_class}">{task.status.value}</span>
-                            </div>
-                        </div>
-                        """, unsafe_allow_html=True)
-            
-            # Actions
-            st.markdown("---")
-            col1, col2, col3 = st.columns(3)
-            
-            with col1:
-                if st.button("▶️ Continue Execution", type="primary", width="stretch"):
-                    # Approve plan if pending
-                    if plan.status == PlanStatus.PENDING_APPROVAL:
-                        plan.status = PlanStatus.APPROVED
-                        st.session_state.plan_manager.save_plan(plan)
-                        st.info("✅ Plan approved! Starting execution...")
-                    
-                    with st.spinner("⚡ Executing tasks..."):
-                        orchestrator = initialize_orchestrator()
-                        result = asyncio.run(orchestrator.execute("continue", plan_id=selected_plan_id))
-                    
-                    st.success("✅ Execution phase completed!")
-                    st.rerun()
-            
-            with col2:
-                if st.button("🔄 Refresh", width="stretch"):
-                    st.rerun()
-            
-            with col3:
-                if st.button("🗑️ Delete Plan", width="stretch"):
-                    if st.session_state.plan_manager.delete_plan(selected_plan_id):
-                        st.success("Plan deleted!")
-                        st.session_state.current_plan_id = None
-                        st.rerun()
+                st.metric("Last Update", status.get("last_update", "N/A")[:10])
+        
+        st.markdown("---")
+        
+        # Show artifacts
+        st.subheader("📁 Session Artifacts")
+        
+        artifacts_list = []
+        for item in sorted(session_dir.rglob("*")):
+            if item.is_file():
+                rel_path = item.relative_to(session_dir)
+                artifacts_list.append(str(rel_path))
+        
+        if artifacts_list:
+            for artifact in artifacts_list:
+                st.text(f"📄 {artifact}")
+        
+        # Actions
+        st.markdown("---")
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            if st.button("▶️ Continue Session", type="primary", width="stretch"):
+                with st.spinner("⚡ Continuing session..."):
+                    orchestrator = initialize_orchestrator()
+                    result = asyncio.run(orchestrator.execute("continue", session=selected_session))
+                
+                st.success("✅ Session continued!")
+                st.rerun()
+        
+        with col2:
+            if st.button("🔄 Refresh", width="stretch"):
+                st.rerun()
+        
+        with col3:
+            if st.button("🗑️ Delete Session", width="stretch"):
+                import shutil
+                shutil.rmtree(session_dir)
+                st.success("Session deleted!")
+                st.rerun()
 
 
 def render_agents():
@@ -317,52 +320,76 @@ def render_agents():
     
     agents_info = [
         {
-            "name": "gem-orchestrator",
+            "name": "orchestrator",
             "role": "ORCHESTRATOR",
             "icon": "👔",
-            "description": "Team Lead - Coordinates workflow, delegates tasks, synthesizes results",
+            "description": "Team Lead - Manages complete workflow state machine (9 states)",
         },
         {
-            "name": "gem-researcher",
+            "name": "spec-agent",
+            "role": "SPEC AGENT",
+            "icon": "📋",
+            "description": "Turns vague goals into unambiguous specifications",
+        },
+        {
+            "name": "researcher",
             "role": "RESEARCHER",
             "icon": "🔍",
-            "description": "Explores codebase, identifies patterns, maps dependencies",
+            "description": "Investigates technologies, patterns, and best practices",
         },
         {
-            "name": "gem-planner",
+            "name": "architect",
+            "role": "ARCHITECT",
+            "icon": "🏗️",
+            "description": "Designs consistent, minimal architecture with ADRs",
+        },
+        {
+            "name": "designer",
+            "role": "DESIGNER",
+            "icon": "🎨",
+            "description": "Owns UX/UI decisions within design system",
+        },
+        {
+            "name": "planner",
             "role": "PLANNER",
             "icon": "📐",
-            "description": "Designs DAG-based plans, decomposes tasks, identifies failure modes",
+            "description": "Creates mergeable backlog with clear gates",
         },
         {
-            "name": "gem-implementer",
-            "role": "IMPLEMENTER",
+            "name": "coder",
+            "role": "CODER",
             "icon": "⚡",
-            "description": "Writes code using TDD, follows plan specifications",
+            "description": "Implements tasks using TDD with minimal diff",
         },
         {
-            "name": "gem-reviewer",
+            "name": "reviewer",
             "role": "REVIEWER",
             "icon": "🛡️",
-            "description": "Scans for security issues, detects secrets, verifies PRD compliance",
+            "description": "Thorough code review with devil's advocate analysis",
         },
         {
-            "name": "gem-browser-tester",
-            "role": "BROWSER TESTER",
-            "icon": "🌐",
-            "description": "Runs E2E scenarios, verifies UI/UX, checks accessibility",
+            "name": "qa",
+            "role": "QA",
+            "icon": "🧪",
+            "description": "Enforces quality through tests and coverage",
         },
         {
-            "name": "gem-devops",
-            "role": "DEVOPS",
-            "icon": "🚀",
-            "description": "Deploys infrastructure, manages CI/CD, configures containers",
+            "name": "security",
+            "role": "SECURITY",
+            "icon": "🔒",
+            "description": "Identifies security risks with concrete fixes",
         },
         {
-            "name": "gem-documentation-writer",
-            "role": "DOCUMENTATION WRITER",
+            "name": "integrator",
+            "role": "INTEGRATOR",
+            "icon": "🔗",
+            "description": "Brings changes together, ensures green CI",
+        },
+        {
+            "name": "docs",
+            "role": "DOCS",
             "icon": "📝",
-            "description": "Writes technical docs, generates diagrams, maintains code-doc parity",
+            "description": "Creates runnable documentation (0 to running in 2-5 min)",
         },
     ]
     

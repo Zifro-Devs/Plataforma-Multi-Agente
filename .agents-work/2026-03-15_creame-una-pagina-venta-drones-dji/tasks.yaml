@@ -1,0 +1,68 @@
+project:
+  name: "Creation of a Sales Page for DJI Drones"
+  definition_of_done: ["CI green", "AC met", "README updated"]
+tasks:
+  - id: T-001
+    status: not-started
+    type: feat
+    title: "Create HTML structure for the sales page"
+    depends_on: []
+    goal: "To establish the main layout of the sales page, including header, product sections, and footer."
+    non_goals: ["Adding product details or images at this stage"]
+    context_files: [".agents-work/<session>/spec.md"]
+    files_expected: ["src/index.html", "src/styles.css"]
+    acceptance_checks: ["manual: Verify layout in multiple browsers"]
+    risk_flags: []
+    done_when: ["HTML structure is built, validated, and reviewed"]
+
+  - id: T-002
+    status: not-started
+    type: feat
+    title: "Implement product display section for DJI drones"
+    depends_on: ["T-001"]
+    goal: "To create a dynamic section that lists DJI drone models with images and descriptions."
+    non_goals: ["Implement cart functionality at this stage"]
+    context_files: [".agents-work/<session>/spec.md"]
+    files_expected: ["src/api/products.js", "src/components/ProductCard.js"]
+    acceptance_checks: ["cmd: npm start", "manual: Verify product display functionality"]
+    risk_flags: []
+    done_when: ["Product display section is functional with data from mock API"]
+
+  - id: T-003
+    status: not-started
+    type: feat
+    title: "Implement shopping cart functionality"
+    depends_on: ["T-002"]
+    goal: "To create the shopping cart feature that allows users to add and remove products."
+    non_goals: ["Full-fledged checkout process in this task"]
+    context_files: [".agents-work/<session>/spec.md"]
+    files_expected: ["src/components/Cart.js", "src/utils/cartUtils.js"]
+    acceptance_checks: ["cmd: npm test", "manual: Verify add/remove functionality"]
+    risk_flags: []
+    done_when: ["Shopping cart functionality is working as expected with state management"]
+
+  - id: T-004
+    status: not-started
+    type: feat
+    title: "Implement checkout process integration"
+    depends_on: ["T-003"]
+    goal: "To integrate a simple checkout process where users can proceed to purchase."
+    non_goals: ["Handle payment processing in this task"]
+    context_files: [".agents-work/<session>/spec.md"]
+    files_expected: ["src/components/Checkout.js"]
+    acceptance_checks: ["cmd: npm test", "manual: Verify the checkout flow"]
+    risk_flags: []
+    done_when: ["Checkout functionality leads to a confirmation page"]
+
+  - id: T-005
+    status: not-started
+    type: test
+    title: "Conduct usability testing for the sales page"
+    depends_on: ["T-004"]
+    goal: "To ensure the sales page meets user experience standards."
+    non_goals: ["Gather extensive feedback or make changes based on all collected data"]
+    context_files: [".agents-work/<session>/spec.md"]
+    files_expected: ["tests/usabilityTest.js"]
+    acceptance_checks: ["cmd: run usability test scripts", "manual: Gather initial feedback from users"]
+    risk_flags: ["performance"]
+    done_when: ["Usability test conducted and initial findings documented"]

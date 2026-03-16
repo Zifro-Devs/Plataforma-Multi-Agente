@@ -1,0 +1,46 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "description": "The sales page displays all available DJI drone models.",
+      "verify": [
+        "manual: Check all models are listed on the page"
+      ]
+    },
+    {
+      "id": "AC-002",
+      "description": "Each drone model includes a detailed description, images, and videos.",
+      "verify": [
+        "manual: Review content for each model"
+      ]
+    },
+    {
+      "id": "AC-003",
+      "description": "Users can successfully add and remove items from the shopping cart.",
+      "verify": [
+        "manual: Test adding/removing items in the cart"
+      ]
+    },
+    {
+      "id": "AC-004",
+      "description": "The website loads in under 2 seconds on standard broadband.",
+      "verify": [
+        "performance: Use loading time tools"
+      ]
+    },
+    {
+      "id": "AC-005",
+      "description": "The page is fully responsive and displays correctly on mobile devices.",
+      "verify": [
+        "manual: Test on various screen sizes"
+      ]
+    },
+    {
+      "id": "AC-006",
+      "description": "Checkout process is functional and follows established e-commerce practices.",
+      "verify": [
+        "manual: Simulate checkout process"
+      ]
+    }
+  ]
+}
